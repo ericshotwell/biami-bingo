@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BIAMI Black Tie Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #8b6914;
+    --black: #0a0a0a;
+    --deep: #111111;
+    --surface: #1a1710;
+    --card-bg: #151310;
+    --text: #f0e6c8;
+    --muted: #9a8a6a;
+    --marked: #c9a84c;
+    --free: #2a2010;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–black);
+color: var(–text);
+font-family: ‘Cormorant Garamond’, Georgia, serif;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 16px 12px 32px;
+background-image:
+radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.08) 0%, transparent 50%),
+radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.06) 0%, transparent 50%);
+}
+
+header {
+text-align: center;
+margin-bottom: 18px;
+width: 100%;
+max-width: 520px;
+}
+
+.eyebrow {
+font-family: ‘Cinzel’, serif;
+font-size: 9px;
+letter-spacing: 0.35em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 6px;
+opacity: 0.85;
+}
+
+h1 {
+font-family: ‘Cinzel’, serif;
+font-size: clamp(22px, 6vw, 32px);
+font-weight: 700;
+color: var(–gold-light);
+letter-spacing: 0.08em;
+line-height: 1.1;
+text-shadow: 0 0 40px rgba(201,168,76,0.3);
+}
+
+.subtitle {
+font-family: ‘Cormorant Garamond’, serif;
+font-style: italic;
+font-size: clamp(13px, 3.5vw, 16px);
+color: var(–muted);
+margin-top: 5px;
+letter-spacing: 0.04em;
+}
+
+.divider {
+display: flex;
+align-items: center;
+gap: 10px;
+margin: 12px auto;
+max-width: 280px;
+}
+
+.divider-line {
+flex: 1;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold-dark), transparent);
+}
+
+.divider-diamond {
+width: 6px;
+height: 6px;
+background: var(–gold);
+transform: rotate(45deg);
+flex-shrink: 0;
+}
+
+/* BINGO header row */
+.bingo-header {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 4px;
+width: 100%;
+max-width: 520px;
+margin-bottom: 4px;
+}
+
+.bingo-letter {
+font-family: ‘Cinzel’, serif;
+font-size: clamp(16px, 4.5vw, 24px);
+font-weight: 700;
+color: var(–gold);
+text-align: center;
+letter-spacing: 0.08em;
+padding: 4px 0;
+text-shadow: 0 0 20px rgba(201,168,76,0.5);
+}
+
+/* Grid */
+.grid {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 4px;
+width: 100%;
+max-width: 520px;
+}
+
+.cell {
+background: var(–card-bg);
+border: 1px solid rgba(201,168,76,0.15);
+border-radius: 4px;
+aspect-ratio: 1 / 1;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 5px;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+transition: border-color 0.2s, background 0.2s, transform 0.1s;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+
+.cell:active { transform: scale(0.95); }
+
+.cell-text {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: clamp(7.5px, 2vw, 11px);
+line-height: 1.25;
+text-align: center;
+color: var(–text);
+transition: color 0.2s;
+z-index: 1;
+position: relative;
+}
+
+.cell.free {
+background: var(–free);
+border-color: rgba(201,168,76,0.4);
+cursor: default;
+}
+
+.cell.free .cell-text {
+font-family: ‘Cinzel’, serif;
+font-size: clamp(8px, 2vw, 11px);
+color: var(–gold);
+letter-spacing: 0.06em;
+font-weight: 600;
+}
+
+.cell.marked {
+background: rgba(201,168,76,0.12);
+border-color: var(–gold);
+}
+
+.cell.marked .cell-text {
+color: var(–gold-light);
+}
+
+.cell.marked::after {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: radial-gradient(circle at center, rgba(201,168,76,0.18) 0%, transparent 70%);
+pointer-events: none;
+}
+
+/* Checkmark overlay */
+.cell.marked::before {
+content: ‘✦’;
+position: absolute;
+top: 3px;
+right: 4px;
+font-size: 8px;
+color: var(–gold);
+opacity: 0.9;
+z-index: 2;
+line-height: 1;
+}
+
+.cell.bingo-winner {
+background: rgba(201,168,76,0.22);
+border-color: var(–gold-light);
+animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+from { box-shadow: 0 0 6px rgba(201,168,76,0.3); }
+to { box-shadow: 0 0 16px rgba(201,168,76,0.7); }
+}
+
+/* Bingo banner */
+.bingo-banner {
+display: none;
+width: 100%;
+max-width: 520px;
+margin-top: 16px;
+text-align: center;
+padding: 14px 20px;
+background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+border: 1px solid var(–gold);
+border-radius: 6px;
+animation: fadeIn 0.4s ease;
+}
+
+.bingo-banner.show { display: block; }
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(-8px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.bingo-banner h2 {
+font-family: ‘Cinzel’, serif;
+font-size: clamp(20px, 6vw, 28px);
+color: var(–gold-light);
+letter-spacing: 0.15em;
+text-shadow: 0 0 30px rgba(201,168,76,0.6);
+}
+
+.bingo-banner p {
+font-style: italic;
+font-size: 13px;
+color: var(–muted);
+margin-top: 4px;
+}
+
+/* Footer */
+footer {
+margin-top: 20px;
+text-align: center;
+max-width: 520px;
+width: 100%;
+}
+
+.reset-btn {
+font-family: ‘Cinzel’, serif;
+font-size: 10px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(–muted);
+background: none;
+border: 1px solid rgba(201,168,76,0.2);
+border-radius: 3px;
+padding: 8px 20px;
+cursor: pointer;
+transition: color 0.2s, border-color 0.2s;
+-webkit-tap-highlight-color: transparent;
+}
+
+.reset-btn:hover, .reset-btn:active {
+color: var(–gold);
+border-color: rgba(201,168,76,0.5);
+}
+
+.footer-note {
+font-style: italic;
+font-size: 11px;
+color: rgba(154,138,106,0.5);
+margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Brain Injury Association of Michigan</div>
+  <h1>BLACK TIE BINGO</h1>
+  <div class="subtitle">Legacy Dinner &amp; Auction Edition</div>
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-diamond"></div>
+    <div class="divider-line"></div>
+  </div>
+</header>
+
+<div class="bingo-header">
+  <div class="bingo-letter">B</div>
+  <div class="bingo-letter">I</div>
+  <div class="bingo-letter">N</div>
+  <div class="bingo-letter">G</div>
+  <div class="bingo-letter">O</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="bingo-banner" id="banner">
+  <h2>✦ BINGO! ✦</h2>
+  <p>Congratulations. You've survived another gala.</p>
+</div>
+
+<footer>
+  <button class="reset-btn" onclick="resetCard()">New Card</button>
+  <p class="footer-note">Tap a square to mark it. Try not to make eye contact.</p>
+</footer>
+
+<script>
+const ALL_SQUARES = [
+  "Man in a suit that does not fit",
+  "Woman in a dress she's too old to be wearing",
+  "Someone asking where the restroom is",
+  "Home Show attendee asking what all this is about",
+  "Someone complaining about the price of an auction item",
+  "Sits down, has no idea who's at their table",
+  '"My boss told me to come"',
+  "Phone rings during the program",
+  "Speech goes 5+ minutes over time",
+  "Someone who hit the open bar a little too early",
+  "Person bidding on something they clearly cannot afford",
+  "Someone checks their watch during the keynote",
+  "Couple visibly having a disagreement",
+  "Does not know what BIAMI stands for",
+  "Here for the food, not the cause",
+  "Awkward table icebreaker energy",
+  "Name tag crooked all night",
+  '"So what do you do?" — for the 4th time',
+  "Auctioneer going way too fast",
+  "Forgot reading glasses for the menu",
+  "Mistook a volunteer for waitstaff",
+  "Speech references synergy or moving forward",
+  "Someone photographing their plate",
+  "Dramatically outbid at the last second",
+  "Person who only knows one other person and is panicking",
+  "Bow tie clearly clip-on",
+  "Someone crying who definitely wasn't expecting to cry",
+  "Table centerpiece knocked over",
+  '"Is this the open bar or cash bar?" — asked twice',
+  "Someone who wandered in from the wrong event entirely",
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let squares = [];
+let marked = new Array(25).fill(false);
+
+function buildCard() {
+  const pool = shuffle(ALL_SQUARES).slice(0, 24);
+  pool.splice(12, 0, 'FREE SPACE'); // center
+  squares = pool;
+  marked = new Array(25).fill(false);
+  marked[12] = true; // free space always marked
+  renderGrid();
+  document.getElementById('banner').classList.remove('show');
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  squares.forEach((text, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (i === 12 ? ' free' : '') + (marked[i] ? ' marked' : '');
+    cell.innerHTML = `<span class="cell-text">${text}</span>`;
+    if (i !== 12) {
+      cell.addEventListener('click', () => toggle(i));
+    }
+    grid.appendChild(cell);
+  });
+}
+
+function toggle(i) {
+  marked[i] = !marked[i];
+  renderGrid();
+  checkBingo();
+}
+
+function checkBingo() {
+  const lines = [
+    [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24], // rows
+    [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24], // cols
+    [0,6,12,18,24],[4,8,12,16,20] // diagonals
+  ];
+
+  let winningCells = new Set();
+  let hasBingo = false;
+
+  lines.forEach(line => {
+    if (line.every(i => marked[i])) {
+      hasBingo = true;
+      line.forEach(i => winningCells.add(i));
+    }
+  });
+
+  const cells = document.querySelectorAll('.cell');
+  cells.forEach((cell, i) => {
+    cell.classList.toggle('bingo-winner', winningCells.has(i));
+  });
+
+  document.getElementById('banner').classList.toggle('show', hasBingo);
+}
+
+function resetCard() {
+  buildCard();
+}
+
+buildCard();
+</script>
+
+</body>
+</html>
